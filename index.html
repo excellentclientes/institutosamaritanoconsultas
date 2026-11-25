@@ -434,9 +434,10 @@ const T={
   placa:{label:'Placa',icon:'car',title:'Consulta de veículo'},
   telefone:{label:'Telefone',icon:'phone',title:'Consulta de telefone'},
   email:{label:'E-mail',icon:'mail',title:'Consulta de e-mail'},
-  nome:{label:'Nome',icon:'user',title:'Busca por nome'}
+  nome:{label:'Nome',icon:'user',title:'Busca por nome'},
+  obras:{label:'Obras públicas',icon:'building',title:'Obras públicas da empresa'}
 };
-const HINT={cpf:'Digite o CPF…',cnpj:'Digite o CNPJ…',cep:'Digite o CEP…',placa:'Informe a placa…',telefone:'Digite o telefone com DDD…',email:'Digite o e-mail…',nome:'Digite o nome completo…'};
+const HINT={cpf:'Digite o CPF…',cnpj:'Digite o CNPJ…',cep:'Digite o CEP…',placa:'Informe a placa…',telefone:'Digite o telefone com DDD…',email:'Digite o e-mail…',nome:'Digite o nome completo…',obras:'Digite o CNPJ da empresa…'};
 
 /* ---------- identificação do tipo ---------- */
 function detect(raw){
@@ -462,10 +463,11 @@ function mask(v,k){
   return v;
 }
 const detectEl=$('#detect'),q=$('#q'),form=$('#sform');
+let force=null; // 'obras' = CNPJ consultado em Obras públicas
 function paint(det){
   if(!det.k){detectEl.className='detect';detectEl.innerHTML='<span class="dot"></span>Digite um dado para identificar a consulta';return}
   if(det.k==='parcial'){detectEl.className='detect part';detectEl.innerHTML='<span class="dot"></span>'+det.msg;return}
-  const t=T[det.k];detectEl.className='detect ok';detectEl.innerHTML=ic(t.icon)+'<span><b>'+t.label+'</b> identificado. Pronto para consultar.</span>';
+  const ek=(force==='obras'&&det.k==='cnpj')?'obras':det.k;const t=T[ek];detectEl.className='detect ok';detectEl.innerHTML=ic(t.icon)+'<span><b>'+t.label+'</b> identificado. Pronto para consultar.</span>';
 }
 q.addEventListener('input',()=>{
   let det=detect(q.value);
@@ -486,7 +488,8 @@ function renderResult(k,val,r){
   const when=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
   const rec=`<div class="rec"><div><span>Consultado por</span><span>${esc(r.consultadoPor||'—')}</span></div><div><span>Município</span><span>${esc(r.municipio||'—')}</span></div><div><span>Data e hora</span><span class="mono">${when}</span></div><div><span>Protocolo</span><span class="mono">${esc(r.protocolo||'—')}</span></div></div>`;
   const src=fontes.length?`<div><div class="blk-h">${ic('layers')}<h4>Fontes consultadas</h4></div><ul class="srcs">${fontes.map(s=>`<li>${ic('check')}${esc(s)}</li>`).join('')}</ul></div>`:'';
-  return `<div class="res-head"><span class="tile">${ic(t.icon)}</span><div class="t"><h3>${t.title}</h3><div class="v">${esc(val)}</div></div><span class="pill ${tagCls(st)||'acc'}">${esc(st)}</span></div><div class="res-body in"><div class="col">${campos.length?fields(campos):'<p class="muted">Nenhum dado retornado.</p>'}${listas}</div><div class="col">${rec}${src}</div></div>`;
+  const more=k==='cnpj'?`<div><button type="button" class="btn" data-obras="${esc(val)}">${ic('building')}<span>Ver obras públicas desta empresa</span></button></div>`:'';
+  return `<div class="res-head"><span class="tile">${ic(t.icon)}</span><div class="t"><h3>${t.title}</h3><div class="v">${esc(val)}</div></div><span class="pill ${tagCls(st)||'acc'}">${esc(st)}</span></div><div class="res-body in"><div class="col">${campos.length?fields(campos):'<p class="muted">Nenhum dado retornado.</p>'}${listas}</div><div class="col">${rec}${src}${more}</div></div>`;
 }
 
 /* ---------- execução ---------- */
@@ -503,19 +506,21 @@ async function run(raw){
   }
   busy=true;res.hidden=false;res.classList.add('loading');stepEls.forEach(s=>s.className='');
   stepEls[0].className='on';await sleep(350);stepEls[0].className='done';stepEls[1].className='on';
-  let out;try{out={r:await A().consultar(det.k,raw.trim())}}catch(e){out={e}}
+  const kk=(force==='obras'&&det.k==='cnpj')?'obras':det.k;
+  let out;try{out={r:await A().consultar(kk,raw.trim())}}catch(e){out={e}}
   stepEls[1].className='done';stepEls[2].className='on';await sleep(250);stepEls[2].className='done';await sleep(120);
   inner.innerHTML=out.e
     ?`<div class="errbox">${ic('shield')} ${esc(A().friendly(out.e))}</div>`
-    :renderResult(det.k,raw.trim(),out.r);
+    :renderResult(kk,raw.trim(),out.r);
   res.classList.remove('loading');paint(det);
   busy=false;
 }
 form.addEventListener('submit',e=>{e.preventDefault();run(q.value)});
+inner.addEventListener('click',e=>{const b=e.target.closest('[data-obras]');if(!b)return;force='obras';q.value=b.dataset.obras;paint(detect(q.value));run(q.value)});
 const exBox=$('#examples');exBox.innerHTML='<span>Consultar:</span>';
 ['cpf','cnpj','cep','placa','telefone'].forEach(k=>{
   const b=document.createElement('button');b.type='button';b.className='ex';b.innerHTML=ic(T[k].icon)+T[k].label;
-  b.addEventListener('click',()=>{q.placeholder=HINT[k];q.focus()});exBox.appendChild(b);
+  b.addEventListener('click',()=>{force=null;q.placeholder=HINT[k];paint(detect(q.value));q.focus()});exBox.appendChild(b);
 });
 
 /* ---------- catálogo ---------- */
@@ -526,6 +531,7 @@ const CATS=[
   {n:'E-mail',d:'Validação de formato, domínio e servidor.',i:'mail',g:'Pessoa',t:'email'},
   {n:'CNPJ',d:'Razão social, situação e atividade principal.',i:'building',g:'Empresa',t:'cnpj'},
   {n:'Quadro societário',d:'Sócios e participação de cada um.',i:'users',g:'Empresa',t:'cnpj'},
+  {n:'Obras públicas',d:'Obras e contratos públicos ligados ao CNPJ.',i:'building',g:'Empresa',t:'cnpj',f:'obras'},
   {n:'Endereço e CEP',d:'Logradouro, bairro, cidade e numeração.',i:'pin',g:'Localização',t:'cep'},
   {n:'Veículos',d:'Placa, modelo, licenciamento e restrições.',i:'car',g:'Localização',t:'placa'},
   {n:'Pendências financeiras',d:'Dívidas em aberto e protestos.',i:'wallet',g:'Crédito e risco',t:'cpf'},
@@ -545,7 +551,7 @@ function drawCards(){
   CATS.filter(c=>grp==='Todas'||c.g===grp).forEach((c,i)=>{
     const b=document.createElement('button');b.type='button';b.className='cat';b.style.animationDelay=(i*40)+'ms';
     b.innerHTML=`<div class="top-r"><span class="tile">${ic(c.i)}</span><span class="grp">${c.g}</span></div><h3>${c.n}</h3><p>${c.d}</p><span class="go">Consultar${ic('arrow')}</span>`;
-    b.addEventListener('click',()=>{q.placeholder=HINT[c.t];$('#consultar').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});setTimeout(()=>q.focus({preventScroll:true}),300)});
+    b.addEventListener('click',()=>{force=c.f||null;q.placeholder=HINT[c.f||c.t];paint(detect(q.value));$('#consultar').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});setTimeout(()=>q.focus({preventScroll:true}),300)});
     cards.appendChild(b);
   });
   if(grp==='Todas'){

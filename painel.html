@@ -242,7 +242,7 @@ td .f{width:100%;min-width:120px}
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>n.toLocaleString('pt-BR');
-const TIPOS={cpf:'CPF',cnpj:'CNPJ',cep:'Endereço / CEP',placa:'Placa',telefone:'Telefone',email:'E-mail',nome:'Nome'};
+const TIPOS={cpf:'CPF',cnpj:'CNPJ',cep:'Endereço / CEP',placa:'Placa',telefone:'Telefone',email:'E-mail',nome:'Nome',obras:'Obras públicas'};
 let dias=30,reqId=0;
 
 /* ---------- tema (compartilhado com o site) ---------- */
@@ -314,21 +314,30 @@ async function loadReg(){
 async function loadApi(){
   const box=$('#apiBody');box.innerHTML='<div class="skel"></div>';
   const c=(await A().getApiConfig())||{};const ep=c.endpoints||{};
-  box.innerHTML=`<div class="card pad"><p class="muted sm">Os endereços usam <code class="mono">{valor}</code> no lugar do dado consultado (somente números para CPF, CNPJ, CEP e telefone).</p>
+  box.innerHTML=`<div class="card pad"><p class="muted sm">Em GET, os endereços usam <code class="mono">{valor}</code> no lugar do dado consultado. Em POST, o dado vai no corpo JSON (CNPJ com máscara, como no exemplo do fornecedor).</p>
   <form id="apiForm" style="margin-top:18px"><label class="chk"><input type="checkbox" id="apiOn"${c.ativo?' checked':''}>Integração ativa</label>
   <div class="grid2" style="margin-top:16px">
     <label>Nome do fornecedor<input class="f" id="apiProv" value="${esc(c.provedor||'')}" placeholder="Ex.: Fornecedor X"></label>
     <label>URL base<input class="f" id="apiBase" value="${esc(c.baseUrl||'')}" placeholder="https://api.fornecedor.com/v1"></label>
     <label>Cabeçalho de autenticação<input class="f" id="apiHdr" value="${esc(c.headerAuth||'Authorization')}"></label>
     <label>Prefixo da chave<input class="f" id="apiPre" value="${esc(c.prefixoAuth??'Bearer ')}" placeholder="Bearer "></label>
+    <label>Método da requisição<select class="f" id="apiMet"><option value="GET"${c.metodo!=='POST'?' selected':''}>GET (dado no caminho)</option><option value="POST"${c.metodo==='POST'?' selected':''}>POST (dado no corpo JSON)</option></select></label>
+    <label>Campo do corpo (POST)<input class="f mono" id="apiCampo" value="${esc(c.campoCorpo||'documento')}" placeholder="documento"></label>
   </div>
+  <button class="btn" type="button" id="apiPreset" style="margin-top:14px">Preencher com DadosAPI (CNPJ e obras públicas)</button>
   <h3 style="margin:24px 0 12px;font-size:16px">Caminho de cada consulta</h3>
-  <div class="grid2">${Object.keys(TIPOS).map(k=>`<label>${TIPOS[k]}<input class="f mono" data-ep="${k}" value="${esc(ep[k]||'')}" placeholder="/${k}/{valor}"></label>`).join('')}</div>
+  <div class="grid2">${Object.keys(TIPOS).map(k=>`<label>${TIPOS[k]}<input class="f mono" data-ep="${k}" value="${esc(ep[k]||'')}" placeholder="${k==='cnpj'?'/cadastro-cnpj':k==='obras'?'/obras-publicas':'/'+k+'/{valor}'}"></label>`).join('')}</div>
   <button class="btn primary" type="submit" style="margin-top:22px">Salvar configuração</button></form>
   <div class="hint">A <b>chave secreta</b> do fornecedor não é salva aqui. Cadastre-a no servidor com <code>firebase functions:secrets:set PROVIDER_API_KEY</code>.${c.updatedBy?`<br>Última alteração: ${esc(c.updatedBy)} · ${fmtTs(c.updatedAt)}`:''}</div></div>`;
+  $('#apiPreset').addEventListener('click',()=>{
+    $('#apiOn').checked=true;$('#apiProv').value='DadosAPI';$('#apiBase').value='https://api.dadosapi.com/v1';
+    $('#apiHdr').value='Authorization';$('#apiPre').value='Bearer ';$('#apiMet').value='POST';$('#apiCampo').value='documento';
+    $$('[data-ep]').forEach(i=>{i.value=i.dataset.ep==='cnpj'?'/cadastro-cnpj':i.dataset.ep==='obras'?'/obras-publicas':i.value});
+    toast('Preenchido. Clique em Salvar configuração.');
+  });
   $('#apiForm').addEventListener('submit',async e=>{e.preventDefault();
     const endpoints={};$$('[data-ep]').forEach(i=>{if(i.value.trim())endpoints[i.dataset.ep]=i.value.trim()});
-    try{await A().saveApiConfig({ativo:$('#apiOn').checked,provedor:$('#apiProv').value.trim(),baseUrl:$('#apiBase').value.trim(),headerAuth:$('#apiHdr').value.trim()||'Authorization',prefixoAuth:$('#apiPre').value,endpoints});toast('Configuração salva.')}catch(err){toast(A().friendly(err))}
+    try{await A().saveApiConfig({ativo:$('#apiOn').checked,provedor:$('#apiProv').value.trim(),baseUrl:$('#apiBase').value.trim(),headerAuth:$('#apiHdr').value.trim()||'Authorization',prefixoAuth:$('#apiPre').value,metodo:$('#apiMet').value,campoCorpo:$('#apiCampo').value.trim()||'documento',endpoints});toast('Configuração salva.')}catch(err){toast(A().friendly(err))}
   });
 }
 
