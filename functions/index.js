@@ -1,13 +1,11 @@
 // Cloud Function "consultar": valida o usuário, chama o fornecedor de API e registra a operação.
 // Deploy: firebase deploy --only functions
-// Chave do fornecedor (nunca no navegador):  firebase functions:secrets:set PROVIDER_API_KEY
+// Chave do fornecedor: cadastrada no painel admin (aba API) e lida aqui no servidor de "config_secret/api" (nunca vai ao navegador).
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 
 admin.initializeApp();
 const db = admin.firestore();
-const PROVIDER_API_KEY = defineSecret("PROVIDER_API_KEY");
 const ADMIN_EMAIL = "excellentservices.excel@gmail.com";
 const TIPOS = ["cpf", "cnpj", "cep", "placa", "telefone", "email", "nome", "obras"];
 
@@ -104,7 +102,7 @@ function normalizar(tipo, bruto) {
   return { status: "Concluída", fontes: [FONTES[tipo] || "Fornecedor de dados"], campos, listas };
 }
 
-exports.consultar = onCall({ region: "southamerica-east1", secrets: [PROVIDER_API_KEY], timeoutSeconds: 30 }, async (req) => {
+exports.consultar = onCall({ region: "southamerica-east1", timeoutSeconds: 30 }, async (req) => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Faça login para consultar.");
   const { tipo, valor } = req.data || {};
   if (!TIPOS.includes(tipo)) throw new HttpsError("invalid-argument", "Tipo de consulta inválido.");
@@ -124,6 +122,9 @@ exports.consultar = onCall({ region: "southamerica-east1", secrets: [PROVIDER_AP
   const cfg = cfgSnap.exists ? cfgSnap.data() : null;
   const path = cfg && cfg.endpoints && cfg.endpoints[tipo];
   if (!cfg || !cfg.ativo || !cfg.baseUrl || !path) throw new HttpsError("failed-precondition", "A integração de API ainda não foi configurada para este tipo de consulta.");
+  const keySnap = await db.doc("config_secret/api").get();
+  const chave = keySnap.exists ? String(keySnap.data().chave || "").trim() : "";
+  if (!chave) throw new HttpsError("failed-precondition", "A chave da API ainda não foi cadastrada no painel admin (aba API).");
 
   const url = cfg.baseUrl.replace(/\/$/, "") + "/" + path.replace(/^\//, "").replace("{valor}", encodeURIComponent(limpo));
   const post = cfg.metodo === "POST";
@@ -136,7 +137,7 @@ exports.consultar = onCall({ region: "southamerica-east1", secrets: [PROVIDER_AP
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 20000);
-    const headers = { [cfg.headerAuth || "Authorization"]: (cfg.prefixoAuth ?? "Bearer ") + PROVIDER_API_KEY.value(), Accept: "application/json" };
+    const headers = { [cfg.headerAuth || "Authorization"]: (cfg.prefixoAuth ?? "Bearer ") + chave, Accept: "application/json" };
     const init = { method: post ? "POST" : "GET", headers, signal: ctl.signal };
     if (post) { headers["Content-Type"] = "application/json"; init.body = JSON.stringify({ [cfg.campoCorpo || "documento"]: doc }); }
     const r = await fetch(url, init);
