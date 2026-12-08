@@ -174,7 +174,15 @@ window.Atlas = {
   },
   async deletePerm(email) { await deleteDoc(doc(db, "permissoes", emailId(email))); },
   async getApiConfig() { const s = await getDoc(doc(db, "config", "api")); return s.exists() ? s.data() : null; },
-  async saveApiConfig(cfg) { await setDoc(doc(db, "config", "api"), { ...cfg, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.email }, { merge: true }); }
+  async saveApiConfig(cfg) { await setDoc(doc(db, "config", "api"), { ...cfg, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.email }, { merge: true }); },
+  // Chave do fornecedor: gravada em "config_secret" (ilegível pelo navegador); só os 4 últimos caracteres ficam visíveis em "config".
+  async saveApiKey(chave) {
+    const k = String(chave || "").trim();
+    if (k.length < 8) throw new Error("Chave inválida.");
+    if (!isAdminUser(auth.currentUser)) throw new Error("Somente o administrador pode cadastrar a chave.");
+    await setDoc(doc(db, "config_secret", "api"), { chave: k, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.email });
+    await setDoc(doc(db, "config", "api"), { chaveFim: k.slice(-4), chaveEm: serverTimestamp() }, { merge: true });
+  }
 };
 
 emit("atlas:ready", {});

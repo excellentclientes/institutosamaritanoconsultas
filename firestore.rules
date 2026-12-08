@@ -46,6 +46,13 @@ service cloud.firestore {
       allow read, write: if isAdmin() || can('api');
     }
 
+    // Chave secreta do fornecedor de API: o navegador NUNCA lê; só o administrador grava.
+    // A Cloud Function lê pelo Admin SDK (que ignora estas regras).
+    match /config_secret/{docId} {
+      allow read: if false;
+      allow write: if isAdmin();
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
