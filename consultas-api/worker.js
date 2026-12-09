@@ -275,7 +275,7 @@ export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(env) });
     const rota = new URL(request.url).pathname.replace(/\/$/, "");
-    if (request.method !== "POST" || rota !== "/consultar") return responder(env, 404, { error: { code: "not-found", message: "Rota não encontrada." } });
+    if (request.method !== "POST" || !rota.endsWith("/consultar")) return responder(env, 404, { error: { code: "not-found", message: "Rota não encontrada." } });
     try {
       return responder(env, 200, await consultar(request, env));
     } catch (e) {
