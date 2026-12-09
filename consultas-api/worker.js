@@ -227,6 +227,12 @@ async function consultar(request, env) {
     if (!u || u.status !== "ativo") throw new Erro(403, "permission-denied", "Seu acesso ainda não foi liberado pelo administrador.");
     perfil = u;
   }
+  // Sem município cadastrado (ex.: administrador): usa a cidade de onde veio a consulta, pela localização do IP (Vercel).
+  if (!perfil.municipio || perfil.municipio === "—") {
+    const h = (n) => { try { return decodeURIComponent(request.headers.get(n) || ""); } catch (_) { return request.headers.get(n) || ""; } };
+    const cidade = h("x-vercel-ip-city"), uf = h("x-vercel-ip-country-region");
+    perfil = { ...perfil, municipio: cidade ? cidade + (uf ? "/" + uf : "") : "—" };
+  }
 
   const cfg = await lerDoc(env, "config/api");
   const path = cfg && cfg.endpoints && cfg.endpoints[tipo];
