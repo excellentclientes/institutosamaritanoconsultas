@@ -13,7 +13,7 @@ import {
   getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, orderBy, limit,
   where, getDocs, getCountFromServer, serverTimestamp, Timestamp, deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { WORKER_URL } from "./API/config.js"; // endereço do servidor de consultas (pasta API/)
+import { WORKER_URL } from "./api/config.js"; // endereço do servidor de consultas (pasta api/, em minúsculas como no GitHub)
 
 // A apiKey do Firebase Web é identificadora (não é segredo). A proteção real está
 // nas regras do Firestore (firestore.rules) e nas Cloud Functions.
@@ -128,7 +128,7 @@ window.Atlas = {
   async consultar(tipo, valor) {
     const falha = (code, message) => Object.assign(new Error(message), { code: "functions/" + code });
     if (!auth.currentUser) throw falha("unauthenticated", "Faça login para consultar.");
-    if (!WORKER_URL || WORKER_URL.startsWith("COLE_")) throw falha("not-found", "O endereço do servidor de consultas ainda não foi configurado em API/config.js.");
+    if (!WORKER_URL || WORKER_URL.startsWith("COLE_")) throw falha("not-found", "O endereço do servidor de consultas ainda não foi configurado em api/config.js.");
     let r;
     try {
       const token = await auth.currentUser.getIdToken();
