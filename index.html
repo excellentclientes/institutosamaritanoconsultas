@@ -1,4 +1,24 @@
-<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+/* ---- layout dedicado de CNPJ ---- */
+.cj-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.cj-head .t{flex:1;min-width:220px}.cj-head h3{font-size:18px;line-height:1.25;margin:0}
+.cj-head .v{font-family:var(--f-mono);font-size:13px;color:var(--muted);margin-top:3px}
+.cj-act{display:flex;gap:8px;flex-wrap:wrap}.cj-act .btn{height:38px;padding:0 14px;font-size:13.5px}
+.cj-kpi{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line);background:var(--surface-2)}
+.cj-kpi div{padding:12px 18px;border-right:1px solid var(--line);min-width:0}.cj-kpi div:last-child{border-right:0}
+.cj-kpi span,.cj-box h5{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cj-kpi b{display:block;margin-top:3px;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.cj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 22px}
+.cj-box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.cj-box h5{margin:0 0 8px;display:flex;align-items:center;gap:6px}.cj-box p{margin:0;line-height:1.5;font-size:13.5px;overflow-wrap:anywhere}
+.cj-box .sub{color:var(--muted);font-size:12.5px}.cj-box ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13.5px}
+.cj-box ul li{overflow-wrap:anywhere}.cj-box details{margin-top:8px;font-size:12.5px;color:var(--muted)}.cj-box summary{cursor:pointer;color:var(--accent);font-weight:600}
+.cj-foot{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.cj-foot b{color:var(--ink);font-weight:600}
+@media (max-width:980px){.cj-kpi{grid-template-columns:repeat(3,1fr)}.cj-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.cj-kpi{grid-template-columns:1fr 1fr}.cj-grid{grid-template-columns:1fr}}
+</style>
+</head><body>
 <title>Instituto Samaritano</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -392,7 +412,7 @@ td .f{width:100%;min-width:120px}
     </div>
   </div>
 </div>
-<a class="fab-painel" id="fabPainel" href="painel.html" hidden><svg class="ic"><use href="#i-layers"/></svg>Voltar ao painel</a>
+<a class="fab-painel" id="fabPainel" href="painel.html" onclick="try{sessionStorage.setItem('is:onde','painel')}catch(_){}" hidden><svg class="ic"><use href="#i-layers"/></svg>Voltar ao painel</a>
 <style>.fab-painel{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:90;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14.5px;text-decoration:none;box-shadow:0 10px 28px -8px rgba(0,0,0,.45)}.fab-painel:hover{transform:translateY(-2px)}.fab-painel[hidden]{display:none}</style>
 <div class="toast" id="toast" role="status"></div>
 <script type="module" src="firebase.js"></script>
@@ -408,7 +428,9 @@ const A=()=>window.Atlas;
 const state={user:null,profile:null,isAdmin:false};
 
 // URL sempre limpa: links internos (#catalogo, #fluxo…) rolam até a seção sem deixar "#" no endereço.
-const cleanUrl=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}};
+const cleanUrl=()=>{try{history.replaceState(null,'','/')}catch(_){}};
+try{if(sessionStorage.getItem('is:onde')==='painel'){location.replace('painel.html')}}catch(_){}
+cleanUrl();
 const goTo=id=>{const el=id?document.getElementById(id):null;if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else if(!id)window.scrollTo({top:0,behavior:'smooth'})};
 document.addEventListener('click',e=>{
   const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
@@ -470,7 +492,70 @@ let phi=0;setInterval(()=>{if(!q.value&&document.activeElement!==q){phi=(phi+1)%
 /* ---------- resultado (dados reais vindos da Cloud Function) ---------- */
 const fields=l=>`<dl class="fields">${l.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 function tagCls(t){t=String(t||'').toLowerCase();return /protest|bloque|irregular|restri/.test(t)?'bad':/aberto|pendent/.test(t)?'warn':/ativ|regular|v[aá]lid|ok|nada/.test(t)?'good':''}
+/* ---------- CNPJ: layout organizado + relatório ---------- */
+let ultimoCnpj=null;
+const dBR=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:(v||'—')};
+const mCNPJ=v=>{const d=String(v||'').replace(/\D/g,'');return d.length===14?d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):(v||'—')};
+const mCEP=v=>{const d=String(v||'').replace(/\D/g,'');return d.length===8?d.slice(0,5)+'-'+d.slice(5):(v||'')};
+const brl=v=>Number(v)>0?Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';
+const tel=p=>{const n=String(p.number||'');return `(${p.area||''}) ${n.length>8?n.slice(0,5)+'-'+n.slice(5):n.slice(0,4)+'-'+n.slice(4)}`};
+function dadosCnpj(e,val){
+  const c=e.company||{},a=e.address||{};
+  return {
+    nome:c.name||e.name||'—',fantasia:e.alias||'',cnpj:mCNPJ(e.taxId||val),
+    situacao:(e.status&&e.status.text)||'—',desdeSit:dBR(e.statusDate),
+    abertura:dBR(e.founded),natureza:(c.nature&&c.nature.text)||'—',porte:(c.size&&c.size.text)||'—',
+    capital:brl(c.equity),tipo:e.head===false?'Filial':'Matriz',
+    endereco:[[a.street,a.number].filter(Boolean).join(', '),a.details].filter(Boolean).join(' — '),
+    bairro:[a.district,[a.city,a.state].filter(Boolean).join('/')].filter(Boolean).join(' · '),cep:mCEP(a.zip),
+    ativ:e.mainActivity?`${e.mainActivity.id||''} — ${e.mainActivity.text||''}`:'—',
+    secund:(e.sideActivities||[]).map(x=>`${x.id||''} — ${x.text||''}`),
+    fones:(e.phones||[]).map(tel),emails:(e.emails||[]).map(x=>x.address).filter(Boolean),
+    socios:(c.members||[]).map(m=>({nome:(m.person&&m.person.name)||'Não informado',cargo:(m.role&&m.role.text)||'',desde:dBR(m.since)})),
+    atualizado:dBR(e.updated)
+  };
+}
+function renderCnpj(val,r){
+  const d=dadosCnpj(r.empresa,val);ultimoCnpj={d,r,when:new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})};
+  const li=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="sub">Não informado</p>';
+  return `<div class="cj-head"><span class="tile">${ic('building')}</span><div class="t"><h3>${esc(d.nome)}</h3><div class="v">${esc(d.cnpj)}${d.fantasia?' · '+esc(d.fantasia):''}</div></div>
+  <span class="pill ${tagCls(d.situacao)||'acc'}">${esc(d.situacao)}</span>
+  <div class="cj-act"><button type="button" class="btn primary" data-relatorio>${ic('layers')}<span>Gerar relatório</span></button><button type="button" class="btn" data-obras="${esc(val)}">${ic('building')}<span>Obras públicas</span></button></div></div>
+  <div class="cj-kpi"><div><span>Abertura</span><b>${esc(d.abertura)}</b></div><div><span>Natureza jurídica</span><b>${esc(d.natureza)}</b></div><div><span>Porte</span><b>${esc(d.porte)}</b></div><div><span>Capital social</span><b>${esc(d.capital)}</b></div><div><span>Tipo</span><b>${esc(d.tipo)}</b></div></div>
+  <div class="cj-grid">
+    <div class="cj-box"><h5>${ic('pin')}Endereço</h5><p>${esc(d.endereco||'—')}</p><p class="sub">${esc(d.bairro)}${d.cep?' · CEP '+esc(d.cep):''}</p></div>
+    <div class="cj-box"><h5>${ic('layers')}Atividade principal</h5><p>${esc(d.ativ)}</p>${d.secund.length?`<details><summary>+${d.secund.length} atividade(s) secundária(s)</summary>${li(d.secund)}</details>`:''}</div>
+    <div class="cj-box"><h5>${ic('phone')}Contato</h5>${li([...d.fones,...d.emails])}</div>
+    ${d.socios.length?`<div class="cj-box" style="grid-column:1/-1"><h5>${ic('user')}Quadro societário (${d.socios.length})</h5><ul style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${d.socios.map(s=>`<li><b>${esc(s.nome)}</b><br><span class="sub">${esc(s.cargo)}${s.cargo?' · ':''}desde ${esc(s.desde)}</span></li>`).join('')}</ul></div>`:''}
+  </div>
+  <div class="cj-foot"><span>Situação desde <b>${esc(d.desdeSit)}</b></span><span>Protocolo <b class="mono">${esc(r.protocolo||'—')}</b></span><span>Consultado por <b>${esc(r.consultadoPor||'—')}</b> em <b>${ultimoCnpj.when}</b></span><span>Fonte <b>${esc((r.fontes||[]).join(', ')||'—')}</b></span></div>`;
+}
+function gerarRelatorio(){
+  if(!ultimoCnpj)return;const {d,r,when}=ultimoCnpj;
+  const row=(k,v)=>`<tr><th>${esc(k)}</th><td>${esc(v||'—')}</td></tr>`;
+  const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório CNPJ ${esc(d.cnpj)}</title><style>
+  *{box-sizing:border-box}body{font:13px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#0F1A1C;margin:0;padding:36px 42px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0B7A75;padding-bottom:14px;margin-bottom:22px}
+  .marca{font-weight:800;font-size:16px;color:#0B7A75}.meta{text-align:right;font-size:11.5px;color:#5F6F74}
+  h1{font-size:20px;margin:0 0 4px}.sub{color:#5F6F74}.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:#E3F3F1;color:#0B7A75;font-weight:700;font-size:12px;margin-top:6px}
+  h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0B7A75;margin:22px 0 8px}
+  table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #E4EAEC;vertical-align:top}th{width:30%;color:#5F6F74;font-weight:600}
+  footer{margin-top:28px;padding-top:12px;border-top:1px solid #E4EAEC;font-size:11px;color:#5F6F74}
+  @page{margin:14mm}@media print{body{padding:0}}</style></head><body>
+  <header><div><div class="marca">Instituto Samaritano</div><div class="sub">Relatório de consulta de CNPJ</div></div><div class="meta">Protocolo ${esc(r.protocolo||'—')}<br>${when}<br>Consultado por ${esc(r.consultadoPor||'—')}</div></header>
+  <h1>${esc(d.nome)}</h1><div class="sub">${esc(d.cnpj)}${d.fantasia?' · '+esc(d.fantasia):''}</div><span class="pill">${esc(d.situacao)}</span>
+  <h2>Dados cadastrais</h2><table>${row('Situação cadastral',d.situacao+' (desde '+d.desdeSit+')')}${row('Data de abertura',d.abertura)}${row('Natureza jurídica',d.natureza)}${row('Porte',d.porte)}${row('Capital social',d.capital)}${row('Tipo',d.tipo)}</table>
+  <h2>Endereço</h2><table>${row('Logradouro',d.endereco)}${row('Bairro / Cidade',d.bairro)}${row('CEP',d.cep)}</table>
+  <h2>Atividades</h2><table>${row('Principal',d.ativ)}${d.secund.length?row('Secundárias',d.secund.join('\n')):''}</table>
+  <h2>Contato</h2><table>${row('Telefones',d.fones.join(', '))}${row('E-mails',d.emails.join(', '))}</table>
+  ${d.socios.length?`<h2>Quadro societário</h2><table>${d.socios.map(s=>row(s.nome,[s.cargo,'desde '+s.desde].filter(Boolean).join(' · '))).join('')}</table>`:''}
+  <footer>Fonte: ${esc((r.fontes||[]).join(', '))} · Dados atualizados na fonte em ${esc(d.atualizado)} · Documento gerado em ${when}.</footer>
+  <script>onload=()=>setTimeout(()=>print(),200)<\/script></body></html>`;
+  const w=window.open('','_blank');if(!w){toast('Permita pop-ups para gerar o relatório.');return}
+  w.document.open();w.document.write(html);w.document.close();
+}
 function renderResult(k,val,r){
+  if(k==='cnpj'&&r.empresa)return renderCnpj(val,r);
   const t=T[k],st=r.status||'Concluída';
   const campos=(r.campos||[]).map(c=>[c.label,c.value]);
   const listas=(r.listas||[]).map(l=>`<div class="debts"><div class="blk-h">${ic('layers')}<h4>${esc(l.titulo)}</h4><span class="pill">${(l.itens||[]).length}</span></div>${(l.itens||[]).length?`<ul>${l.itens.map(i=>`<li><div><b>${esc(i.titulo)}</b><span>${esc(i.sub||'')}</span></div><span class="amt">${esc(i.valor||'')}</span>${i.tag?`<span class="pill ${tagCls(i.tag)}">${esc(i.tag)}</span>`:'<span></span>'}</li>`).join('')}</ul>`:'<p class="muted sm">Nenhum registro encontrado.</p>'}</div>`).join('');
@@ -506,7 +591,7 @@ async function run(raw){
   busy=false;
 }
 form.addEventListener('submit',e=>{e.preventDefault();run(q.value)});
-inner.addEventListener('click',e=>{const b=e.target.closest('[data-obras]');if(!b)return;force='obras';q.value=b.dataset.obras;paint(detect(q.value));run(q.value)});
+inner.addEventListener('click',e=>{if(e.target.closest('[data-relatorio]')){gerarRelatorio();return}const b=e.target.closest('[data-obras]');if(!b)return;force='obras';q.value=b.dataset.obras;paint(detect(q.value));run(q.value)});
 const exBox=$('#examples');exBox.innerHTML='<span>Consultar:</span>';
 ['cpf','cnpj','cep','placa','telefone'].forEach(k=>{
   const b=document.createElement('button');b.type='button';b.className='ex';b.innerHTML=ic(T[k].icon)+T[k].label;
@@ -592,7 +677,7 @@ window.addEventListener('atlas:auth',e=>{
   $('#whoT').textContent=nm;$('#whoI').textContent=(nm||'?').trim().slice(0,2).toUpperCase();
   $('#fabPainel').hidden=!d.isAdmin;
   const fresh=on&&!modal.hidden;if(fresh){closeM()}
-  if(fresh&&d.isAdmin){location.href='painel.html';return}
+  if(fresh&&d.isAdmin){try{sessionStorage.setItem('is:onde','painel')}catch(_){}location.href='painel.html';return}
   if(on){
     if(d.error)toast('Não foi possível carregar seu cadastro: '+d.error);
     else if(d.isAdmin)toast('Bem-vindo, administrador.');

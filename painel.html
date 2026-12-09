@@ -172,7 +172,7 @@ td .f{width:100%;min-width:120px}
       <div class="tile"><svg class="ic"><use href="#i-lock"/></svg></div>
       <h3 id="gateT">Verificando acesso…</h3>
       <p id="gateP">Aguarde um instante.</p>
-      <a class="btn primary" id="gateBtn" href="index.html" hidden>Voltar ao site</a>
+      <a class="btn primary" id="gateBtn" href="index.html" onclick="try{sessionStorage.setItem('is:onde','site')}catch(_){}" hidden>Voltar ao site</a>
     </div>
   </div>
 </div>
@@ -193,7 +193,7 @@ td .f{width:100%;min-width:120px}
     </nav>
     <div class="foot">
       <button type="button" id="themeBtn" aria-label="Alternar tema claro e escuro"><svg class="ic"><use href="#i-sun"/></svg><span>Alternar tema</span></button>
-      <a href="index.html" id="toSite"><svg class="ic"><use href="#i-back"/></svg><span>Entrar no site</span></a>
+      <a href="index.html" id="toSite" onclick="try{sessionStorage.setItem('is:onde','site')}catch(_){}"><svg class="ic"><use href="#i-back"/></svg><span>Entrar no site</span></a>
     </div>
   </aside>
 
@@ -236,6 +236,7 @@ td .f{width:100%;min-width:120px}
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+<script>try{sessionStorage.setItem('is:onde','painel');history.replaceState(null,'','/'+location.hash)}catch(_){}</script>
 <script type="module" src="firebase.js"></script>
 <script>
 (()=>{
@@ -267,7 +268,8 @@ window.addEventListener('atlas:auth',e=>{
   if(!first)return gate('Acesso restrito','Esta conta não tem permissão para o painel. Peça ao administrador.',true);
   $('#toSite').hidden=false;
   $('#gate').hidden=true;$('#app').hidden=false;loaded={};
-  const want=$('.nav button[data-t="'+location.hash.slice(1)+'"]:not([hidden])');
+  let aba='';try{aba=location.hash.slice(1)||sessionStorage.getItem('is:aba')||''}catch(_){}
+  const want=aba?$('.nav button[data-t="'+aba+'"]:not([hidden])'):null;
   open_((want||first).dataset.t);
 });
 
@@ -277,7 +279,7 @@ const LOAD={analise:()=>load(),licenciados:loadLic,registros:loadReg,api:loadApi
 function open_(t){
   $$('.nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
   Object.entries(PANES).forEach(([k,el])=>el.hidden=k!==t);
-  try{history.replaceState(null,'','#'+t)}catch(e){}
+  try{sessionStorage.setItem('is:aba',t);history.replaceState(null,'','/')}catch(e){}
   Promise.resolve(LOAD[t]()).catch(err=>{const el=PANES[t].querySelector('[id$="Body"]')||PANES[t];el.innerHTML=`<div class="card err">${esc(A().friendly(err))}</div>`});
 }
 $$('.nav button').forEach(b=>b.addEventListener('click',()=>open_(b.dataset.t)));
