@@ -95,7 +95,7 @@ const friendly = (e) => ({
   "auth/network-request-failed": "Sem conexão. Verifique a internet.",
   "permission-denied": "Você não tem permissão para esta ação.",
   "functions/internal": "O servidor de consultas não respondeu. Verifique se as Cloud Functions foram publicadas (firebase deploy --only functions).",
-  "functions/not-found": "A função de consulta não foi encontrada. Publique as Cloud Functions na região southamerica-east1.",
+  "functions/not-found": "O servidor de consultas ainda não foi configurado (falta colar o endereço do Worker em consultas-api/config.js).",
   "functions/unavailable": "A fonte de dados está indisponível no momento. Tente novamente.",
   "functions/failed-precondition": "A integração de API ainda não foi configurada no painel admin (aba API).",
   "functions/permission-denied": "Seu acesso ainda não foi liberado pelo administrador.",
