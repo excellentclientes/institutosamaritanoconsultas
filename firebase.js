@@ -13,7 +13,7 @@ import {
   getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, orderBy, limit,
   where, getDocs, getCountFromServer, serverTimestamp, Timestamp, deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+import { WORKER_URL } from "./API/config.js"; // endereço do servidor de consultas (pasta API/)
 
 // A apiKey do Firebase Web é identificadora (não é segredo). A proteção real está
 // nas regras do Firestore (firestore.rules) e nas Cloud Functions.
@@ -33,7 +33,6 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 auth.languageCode = "pt-BR";
 const db = getFirestore(app);
-const fns = getFunctions(app, "southamerica-east1"); // mesma região usada no deploy das Functions
 
 const emit = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
 const isAdminUser = (u) => !!u && u.emailVerified === true && (u.email || "").toLowerCase() === ADMIN_EMAIL;
@@ -125,10 +124,24 @@ window.Atlas = {
   resetPassword: (email) => sendPasswordResetEmail(auth, email),
   logout: () => signOut(auth),
 
-  // ----- consulta (passa pela Cloud Function; a chave do fornecedor nunca vem ao navegador) -----
+  // ----- consulta (passa pelo Worker da pasta API/; a chave do fornecedor nunca vem ao navegador) -----
   async consultar(tipo, valor) {
-    const r = await httpsCallable(fns, "consultar")({ tipo, valor });
-    return r.data;
+    const falha = (code, message) => Object.assign(new Error(message), { code: "functions/" + code });
+    if (!auth.currentUser) throw falha("unauthenticated", "Faça login para consultar.");
+    if (!WORKER_URL || WORKER_URL.startsWith("COLE_")) throw falha("not-found", "O endereço do servidor de consultas ainda não foi configurado em API/config.js.");
+    let r;
+    try {
+      const token = await auth.currentUser.getIdToken();
+      r = await fetch(WORKER_URL.replace(/\/$/, "") + "/consultar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ tipo, valor })
+      });
+    } catch (_) { throw falha("internal", "O servidor de consultas não respondeu."); }
+    let j = null;
+    try { j = await r.json(); } catch (_) {}
+    if (!r.ok) throw falha((j && j.error && j.error.code) || "internal", (j && j.error && j.error.message) || "Erro inesperado.");
+    return j;
   },
 
   // ----- licenciado: próprio histórico -----
