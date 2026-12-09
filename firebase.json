@@ -1,4 +1,4 @@
 {
   "firestore": { "rules": "firestore.rules", "indexes": "firestore.indexes.json" },
-  "hosting": { "public": ".", "ignore": ["firebase.json","**/.*","**/node_modules/**","functions/**","API/worker.js","API/wrangler.toml","API/README.md","firestore.*","README.md"] }
+  "hosting": { "public": ".", "ignore": ["firebase.json","**/.*","**/node_modules/**","functions/**","consultas-api/worker.js","consultas-api/wrangler.toml","consultas-api/README.md","firestore.*","README.md"] }
 }

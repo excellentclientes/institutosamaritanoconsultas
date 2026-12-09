@@ -427,6 +427,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const A=()=>window.Atlas;
 const state={user:null,profile:null,isAdmin:false};
 
+// URL sempre limpa: links internos (#catalogo, #fluxo…) rolam até a seção sem deixar "#" no endereço.
+const cleanUrl=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}};
+const goTo=id=>{const el=id?document.getElementById(id):null;if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else if(!id)window.scrollTo({top:0,behavior:'smooth'})};
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+  const id=a.getAttribute('href').slice(1);
+  e.preventDefault();goTo(id);cleanUrl();
+});
+if(location.hash){const id=decodeURIComponent(location.hash.slice(1));cleanUrl();setTimeout(()=>goTo(id),50)}
+
 const T={
   cpf:{label:'CPF',icon:'id',title:'Consulta de CPF'},
   cnpj:{label:'CNPJ',icon:'building',title:'Consulta de CNPJ'},
