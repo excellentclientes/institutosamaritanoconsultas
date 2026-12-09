@@ -99,7 +99,8 @@ function normalizar(tipo, bruto) {
   else if (raiz && typeof raiz === "object") achatar(raiz, "", campos, listas, 0);
   else campos.push({ label: "Resultado", value: txt(raiz) });
   if (tipo === "obras" && !listas.length && !campos.length) listas.push({ titulo: "Obras públicas", itens: [] });
-  return { status: "Concluída", fontes: [FONTES[tipo] || "Fornecedor de dados"], campos, listas };
+  const extra = tipo === "cnpj" && raiz && typeof raiz === "object" && !Array.isArray(raiz) ? { empresa: raiz } : {};
+  return { status: "Concluída", fontes: [FONTES[tipo] || "Fornecedor de dados"], campos, listas, ...extra };
 }
 
 // ---------- erros e utilidades de JWT / base64url ----------
