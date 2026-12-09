@@ -1,0 +1,7 @@
+name = "atlas-consultas"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# Opcional: aceitar chamadas só do seu site (troque pelo endereço do seu GitHub Pages ou domínio).
+# [vars]
+# ALLOWED_ORIGIN = "https://seuusuario.github.io"
